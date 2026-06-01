@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a class="brand" href="/">🎮 {{ app_name }}</a>
+    <ul class="nav-links">
+      <li><a href="/">Мои игры</a></li>
+      <li><a href="/stats">Статистика</a></li>
+      <li><a href="/xss-demo">XSS-демо</a></li>
+    </ul>
+  </nav>
+
+  <!-- Flash-сообщения -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="flash flash-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>{{ app_name }} · Практическая работа · Трекер игр</p>
+  </footer>
+
+</body>
+</html>

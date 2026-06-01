@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}{{ app_name }} — Мои игры{% endblock %}
+
+{% block content %}
+<h1>🎮 Мои игры</h1>
+
+<!-- Форма добавления -->
+<div class="form-card">
+  <h2>Добавить игру</h2>
+  <form method="POST">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="title">Название *</label>
+        <input type="text" id="title" name="title"
+               placeholder="Например: The Witcher 3" required maxlength="200">
+      </div>
+      <div class="form-group">
+        <label for="genre">Жанр</label>
+        <input type="text" id="genre" name="genre"
+               placeholder="RPG, Action, Strategy...">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="platform">Платформа</label>
+        <input type="text" id="platform" name="platform"
+               placeholder="PC, PS5, Xbox, Nintendo...">
+      </div>
+      <div class="form-group">
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+          <option value="want">🕹 Хочу сыграть</option>
+          <option value="playing">▶️ Играю сейчас</option>
+          <option value="completed">✅ Прошёл</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="rating">Рейтинг (1–10)</label>
+        <input type="number" id="rating" name="rating"
+               min="1" max="10" placeholder="Оставьте пустым если не играли">
+      </div>
+      <div class="form-group">
+        <label for="hours_played">Часов сыграно</label>
+        <input type="number" id="hours_played" name="hours_played"
+               min="0" value="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="note">Заметка</label>
+      <textarea id="note" name="note" rows="2"
+                placeholder="Впечатления, советы, ссылка на обзор..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">➕ Добавить игру</button>
+  </form>
+</div>
+
+<!-- Список игр -->
+{% if games %}
+  <p class="item-meta">Всего игр: {{ games | length }}</p>
+
+  {% for game in games %}
+  <div class="item-card status-{{ game.status }}">
+    <div style="flex:1">
+      <div class="item-title">{{ game.title }}</div>
+
+      <div class="item-meta" style="margin-top:.35rem">
+        {% if game.genre %}
+          <span class="badge badge-genre">{{ game.genre }}</span>
+        {% endif %}
+        {% if game.platform %}
+          <span class="badge badge-platform">{{ game.platform }}</span>
+        {% endif %}
+        <span class="badge badge-{{ game.status }}">
+          {% if game.status == 'want' %}🕹 Хочу
+          {% elif game.status == 'playing' %}▶️ Играю
+          {% else %}✅ Прошёл
+          {% endif %}
+        </span>
+        {% if game.rating %}
+          <span class="badge badge-rating">⭐ {{ game.rating }}/10</span>
+        {% endif %}
+        {% if game.hours_played %}
+          <span class="badge badge-hours">🕐 {{ game.hours_played }}ч</span>
+        {% endif %}
+      </div>
+
+      {% if game.note %}
+        <div class="item-note">{{ game.note }}</div>
+      {% endif %}
+
+      <div class="item-meta" style="margin-top:.3rem; font-size:.8rem">
+        Добавлено: {{ game.created_at }}
+      </div>
+    </div>
+
+    <div style="display:flex; gap:.5rem; align-items:center; flex-shrink:0">
+      <a href="/toggle/{{ game.id }}" class="btn btn-secondary btn-sm">🔄 Статус</a>
+      <a href="/delete/{{ game.id }}" class="btn btn-danger btn-sm">✕</a>
+    </div>
+  </div>
+  {% endfor %}
+
+{% else %}
+  <p class="empty">Список пуст — добавьте первую игру! 🎮</p>
+{% endif %}
+
+{% endblock %}

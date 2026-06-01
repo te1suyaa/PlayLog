@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Статистика — {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1>📊 Статистика</h1>
+
+<!-- Сводная таблица -->
+<table class="stats-table">
+  <thead>
+    <tr><th>Показатель</th><th>Значение</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Всего игр</td><td>{{ data.total }}</td></tr>
+    <tr><td>✅ Прошёл</td><td>{{ data.completed }}</td></tr>
+    <tr><td>▶️ Играю сейчас</td><td>{{ data.playing }}</td></tr>
+    <tr><td>🕹 Хочу сыграть</td><td>{{ data.want }}</td></tr>
+    <tr><td>⭐ Средний рейтинг</td><td>{{ data.avg_rating }}</td></tr>
+    <tr><td>🕐 Всего часов сыграно</td><td>{{ data.total_hours }} ч</td></tr>
+  </tbody>
+</table>
+
+<!-- ASCII прогресс-бар выполнения -->
+{% if data.total > 0 %}
+  {% set pct = (data.completed / data.total * 100) | round | int %}
+  {% set filled = (pct / 5) | int %}
+  <p class="progress-label">Пройдено: {{ pct }}%</p>
+  <pre class="ascii-bar">[{{ '█' * filled }}{{ '░' * (20 - filled) }}] {{ pct }}%</pre>
+{% else %}
+  <p class="empty">Данных пока нет. Добавьте игры!</p>
+{% endif %}
+
+<!-- По жанрам -->
+<h2 style="margin-top:2rem">🎭 По жанрам</h2>
+<table class="stats-table">
+  <thead><tr><th>Жанр</th><th>Кол-во игр</th></tr></thead>
+  <tbody>
+    {% for row in data.by_genre %}
+      <tr><td>{{ row.genre }}</td><td>{{ row.cnt }}</td></tr>
+    {% else %}
+      <tr><td colspan="2" style="text-align:center">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- По платформам -->
+<h2 style="margin-top:2rem">🖥 По платформам</h2>
+<table class="stats-table">
+  <thead><tr><th>Платформа</th><th>Кол-во игр</th></tr></thead>
+  <tbody>
+    {% for row in data.by_platform %}
+      <tr><td>{{ row.platform }}</td><td>{{ row.cnt }}</td></tr>
+    {% else %}
+      <tr><td colspan="2" style="text-align:center">Нет данных</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

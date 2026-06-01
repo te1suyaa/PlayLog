@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}XSS-демонстрация — {{ app_name }}{% endblock %}
+
+{% block content %}
+<h1>🔐 Демонстрация XSS-защиты</h1>
+<p class="item-meta">Payload: <code>&lt;script&gt;alert('XSS!')&lt;/script&gt;</code></p>
+
+<h2 style="color:var(--color-danger); margin-top:1.5rem">❌ Небезопасно: {{ '{{' }} unsafe | safe {{ '}}' }}</h2>
+<div class="form-card" style="border:2px solid var(--color-danger)">
+  <p><strong>HTML рендерится как есть — скрипт выполняется!</strong></p>
+  <div>{{ unsafe | safe }}</div>
+</div>
+
+<h2 style="color:#16a34a; margin-top:1.5rem">✅ Безопасно: {{ '{{' }} safe_escaped {{ '}}' }}</h2>
+<div class="form-card" style="border:2px solid #16a34a">
+  <p><strong>Jinja2 экранирует автоматически — скрипт отображается как текст:</strong></p>
+  <div>{{ safe_escaped }}</div>
+</div>
+
+<h2 style="margin-top:2rem">Таблица экранирования</h2>
+<table class="stats-table">
+  <thead>
+    <tr><th>Символ</th><th>До escape()</th><th>После escape()</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Открывающий тег</td><td>&lt;</td><td>&amp;lt;</td></tr>
+    <tr><td>Закрывающий тег</td><td>&gt;</td><td>&amp;gt;</td></tr>
+    <tr><td>Двойные кавычки</td><td>"</td><td>&amp;quot;</td></tr>
+    <tr><td>Амперсанд</td><td>&amp;</td><td>&amp;amp;</td></tr>
+    <tr><td>Одинарная кавычка</td><td>'</td><td>&amp;#39;</td></tr>
+  </tbody>
+</table>
+
+{% endblock %}
